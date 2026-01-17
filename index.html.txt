@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#9CAF88">
+<link rel="apple-touch-icon" href="icon-192.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Wedding Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;family=Montserrat:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --color-champagne: #E8DDD4;
+      --color-sage: #9CAF88;
+      --color-charcoal: #2D2D2D;
+      --color-cream: #FAF8F5;
+      --color-gold: #C9A962;
+    }
+    
+    .font-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    
+    .font-body {
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    .page {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .checkbox-custom {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--color-sage);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    
+    .checkbox-custom:checked {
+      background: var(--color-sage);
+    }
+    
+    .checkbox-custom:checked::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 14px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    
+    .nav-dot {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-dot.active {
+      transform: scale(1.3);
+    }
+    
+    .priority-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .priority-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .priority-card.selected {
+      border-color: var(--color-gold);
+      background: linear-gradient(135deg, #FAF8F5 0%, #F5F0E8 100%);
+    }
+    
+    input[type="text"], textarea {
+      transition: all 0.2s ease;
+    }
+    
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--color-sage);
+      box-shadow: 0 0 0 3px rgba(156, 175, 136, 0.2);
+    }
+    
+    .timeline-item {
+      position: relative;
+      padding-left: 30px;
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 12px;
+      height: 12px;
+      background: var(--color-sage);
+      border-radius: 50%;
+    }
+    
+    .timeline-item::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 24px;
+      width: 2px;
+      height: calc(100% - 14px);
+      background: var(--color-champagne);
+    }
+    
+    .timeline-item:last-child::after {
+      display: none;
+    }
+    
+    .star-rating {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .star {
+      cursor: pointer;
+      font-size: 20px;
+      color: #DDD;
+      transition: color 0.2s ease;
+    }
+    
+    .star.active {
+      color: var(--color-gold);
+    }
+    
+    .emergency-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .vow-prompt {
+      background: linear-gradient(135deg, #FAF8F5 0%, #F5F0E8 100%);
+      border-left: 4px solid var(--color-gold);
+      padding: 20px;
+      margin-bottom: 16px;
+      border-radius: 0 12px 12px 0;
+    }
+    
+    .scroll-container {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-sage) var(--color-cream);
+    }
+    
+    .scroll-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scroll-container::-webkit-scrollbar-track {
+      background: var(--color-cream);
+    }
+    
+    .scroll-container::-webkit-scrollbar-thumb {
+      background: var(--color-sage);
+      border-radius: 3px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body" style="background: var(--color-cream); color: var(--color-charcoal);">
+  <div id="app-wrapper" class="h-full w-full flex flex-col overflow-hidden"><!-- Navigation -->
+   <nav class="flex-shrink-0 px-6 py-4 flex items-center justify-between" style="background: white; border-bottom: 1px solid var(--color-champagne);"><button id="prev-btn" class="px-4 py-2 rounded-full text-sm font-medium transition-all hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed" style="color: var(--color-charcoal);"> ← Anterior </button>
+    <div class="flex items-center gap-2"><span id="page-indicator" class="font-display text-lg" style="color: var(--color-sage);">1 / 15</span>
+    </div><button id="next-btn" class="px-4 py-2 rounded-full text-sm font-medium transition-all" style="background: var(--color-sage); color: white;"> Siguiente → </button>
+   </nav><!-- Pages Container -->
+   <main class="flex-1 overflow-hidden"><!-- PAGE 1: PORTADA -->
+    <section class="page active h-full scroll-container" data-page="1">
+     <div class="min-h-full flex flex-col items-center justify-center px-8 py-12 text-center" style="background: linear-gradient(180deg, #FAF8F5 0%, #E8DDD4 100%);"><!-- Decorative element -->
+      <div class="mb-8">
+       <svg width="80" height="80" viewbox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="38" stroke="#C9A962" stroke-width="1.5" /> <path d="M40 15C40 15 25 28 25 40C25 52 40 65 40 65C40 65 55 52 55 40C55 28 40 15 40 15Z" stroke="#9CAF88" stroke-width="1.5" fill="none" /> <circle cx="40" cy="40" r="8" fill="#C9A962" fill-opacity="0.3" />
+       </svg>
+      </div>
+      <p class="font-body text-sm tracking-[0.3em] uppercase mb-4" style="color: var(--color-sage);">Digital Wedding Planner</p>
+      <h1 id="main-title" class="font-display text-5xl md:text-7xl font-light mb-6" style="color: var(--color-charcoal);">The Bride's Journal</h1>
+      <div class="w-24 h-px mb-6" style="background: var(--color-gold);"></div>
+      <p class="font-display text-xl md:text-2xl italic mb-12 max-w-lg" style="color: var(--color-sage);">"Donde cada detalle se convierte en un recuerdo eterno"</p>
+      <div class="mt-8 p-8 rounded-2xl" style="background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.08);"><label for="couple-names-input" class="block font-body text-xs tracking-[0.2em] uppercase mb-3" style="color: var(--color-sage);">Nombres de la Pareja</label> <input type="text" id="couple-names-input" placeholder="María &amp; Carlos" class="w-64 text-center font-display text-2xl bg-transparent border-b-2 pb-2" style="border-color: var(--color-champagne);"> <label for="wedding-date-input" class="block font-body text-xs tracking-[0.2em] uppercase mt-8 mb-3" style="color: var(--color-sage);">Fecha de la Boda</label> <input type="text" id="wedding-date-input" placeholder="15 de Junio, 2025" class="w-64 text-center font-display text-xl bg-transparent border-b-2 pb-2" style="border-color: var(--color-champagne);">
+      </div>
+      <div class="mt-12 space-y-2">
+       <p class="font-body text-xs tracking-[0.15em] uppercase" style="color: var(--color-sage);">Otras opciones de título:</p>
+       <p class="font-display text-lg italic" style="color: var(--color-charcoal);">"Forever Begins Here"</p>
+       <p class="font-display text-lg italic" style="color: var(--color-charcoal);">"Our Love Story Planner"</p>
+      </div>
+     </div>
+    </section><!-- PAGE 2: VISION BOARD & PRIORIDADES -->
+    <section class="page h-full scroll-container" data-page="2">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-4xl mx-auto">
+       <div class="text-center mb-12">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 2</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-4">Vision Board &amp; Prioridades</h2>
+        <div class="w-16 h-px mx-auto mb-6" style="background: var(--color-gold);"></div>
+        <p class="font-body text-base max-w-2xl mx-auto leading-relaxed" style="color: #666;">Antes de sumergirse en los detalles logísticos, tómense un momento juntos para soñar. Este es el espacio sagrado donde sus deseos toman forma. Seleccionen sus tres prioridades principales: aquellos elementos que harán que su día sea verdaderamente único y memorable.</p>
+       </div><!-- Priority Selection -->
+       <div class="mb-12">
+        <h3 class="font-display text-2xl mb-6 text-center">Selecciona tus 3 Prioridades</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="priority-grid">
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Gastronomía"><span class="text-3xl mb-3 block">🍽️</span>
+          <p class="font-body text-sm font-medium">Gastronomía</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Música"><span class="text-3xl mb-3 block">🎵</span>
+          <p class="font-body text-sm font-medium">Música</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Ambiente"><span class="text-3xl mb-3 block">✨</span>
+          <p class="font-body text-sm font-medium">Ambiente</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Fotografía"><span class="text-3xl mb-3 block">📸</span>
+          <p class="font-body text-sm font-medium">Fotografía</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Flores"><span class="text-3xl mb-3 block">💐</span>
+          <p class="font-body text-sm font-medium">Flores</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Vestimenta"><span class="text-3xl mb-3 block">👗</span>
+          <p class="font-body text-sm font-medium">Vestimenta</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Ubicación"><span class="text-3xl mb-3 block">🏰</span>
+          <p class="font-body text-sm font-medium">Ubicación</p>
+         </div>
+         <div class="priority-card p-6 rounded-xl text-center border-2" style="background: white; border-color: var(--color-champagne);" data-priority="Entretenimiento"><span class="text-3xl mb-3 block">🎪</span>
+          <p class="font-body text-sm font-medium">Entretenimiento</p>
+         </div>
+        </div>
+        <p id="priority-counter" class="text-center mt-4 font-body text-sm" style="color: var(--color-sage);">Seleccionadas: 0/3</p>
+       </div><!-- Key Questions -->
+       <div class="p-8 rounded-2xl mb-12" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <h3 class="font-display text-2xl mb-6 text-center" style="color: var(--color-charcoal);">3 Preguntas Clave para Definir tu Estilo</h3>
+        <div class="space-y-6">
+         <div><label class="block font-body text-sm font-medium mb-2" style="color: var(--color-sage);"> 1. Si tu boda fuera una película, ¿de qué género sería? </label> <textarea rows="2" placeholder="Romance clásico, cuento de hadas, aventura bohemia, elegancia contemporánea..." class="w-full p-4 rounded-xl border-2" style="border-color: var(--color-champagne); background: var(--color-cream);"></textarea>
+         </div>
+         <div><label class="block font-body text-sm font-medium mb-2" style="color: var(--color-sage);"> 2. ¿Qué sensación quieren que sus invitados experimenten? </label> <textarea rows="2" placeholder="Magia, intimidad, celebración vibrante, sofisticación relajada..." class="w-full p-4 rounded-xl border-2" style="border-color: var(--color-champagne); background: var(--color-cream);"></textarea>
+         </div>
+         <div><label class="block font-body text-sm font-medium mb-2" style="color: var(--color-sage);"> 3. ¿Qué momento de su relación quieren honrar en este día? </label> <textarea rows="2" placeholder="Donde se conocieron, su primer viaje juntos, una tradición familiar..." class="w-full p-4 rounded-xl border-2" style="border-color: var(--color-champagne); background: var(--color-cream);"></textarea>
+         </div>
+        </div>
+       </div><!-- Vision Board Space -->
+       <div class="p-8 rounded-2xl border-2 border-dashed text-center" style="border-color: var(--color-sage); background: white;"><span class="text-4xl mb-4 block">📌</span>
+        <h3 class="font-display text-xl mb-2">Espacio para tu Vision Board</h3>
+        <p class="font-body text-sm" style="color: #888;">Pega aquí tus fotos de inspiración: paletas de colores, texturas, lugares, detalles que te enamoren...</p>
+        <div class="grid grid-cols-3 gap-4 mt-6">
+         <div class="aspect-square rounded-xl flex items-center justify-center" style="background: var(--color-champagne);"><span class="text-2xl">+</span>
+         </div>
+         <div class="aspect-square rounded-xl flex items-center justify-center" style="background: var(--color-champagne);"><span class="text-2xl">+</span>
+         </div>
+         <div class="aspect-square rounded-xl flex items-center justify-center" style="background: var(--color-champagne);"><span class="text-2xl">+</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 3: TIMELINE FASE 1 -->
+    <section class="page h-full scroll-container" data-page="3">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 3 • Timeline</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">El Gran Comienzo</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">12 - 9 meses antes</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="p-8 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <p class="font-body text-sm mb-8 leading-relaxed" style="color: #666;">Esta es la fase de los cimientos. Las decisiones que tomen ahora definirán el marco de toda la celebración. Respiren profundo y disfruten del proceso: cada paso los acerca a su día soñado.</p>
+        <div class="space-y-4" id="checklist-phase1"><label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Establecer el presupuesto total con márgenes de contingencia</p>
+           <p class="text-sm mt-1" style="color: #888;">Incluir un 10-15% adicional para imprevistos</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Definir la lista preliminar de invitados</p>
+           <p class="text-sm mt-1" style="color: #888;">Categorizar por must-have, nice-to-have, y lista de espera</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Visitar y reservar el venue (ceremonia y recepción)</p>
+           <p class="text-sm mt-1" style="color: #888;">Confirmar disponibilidad, capacidad y políticas de catering externo</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Contratar wedding planner o coordinador del día</p>
+           <p class="text-sm mt-1" style="color: #888;">Evaluar portafolios y solicitar referencias de bodas similares</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Seleccionar y reservar servicio de catering</p>
+           <p class="text-sm mt-1" style="color: #888;">Agendar degustación y discutir opciones de menú personalizado</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Investigar y contactar fotógrafos/videógrafos</p>
+           <p class="text-sm mt-1" style="color: #888;">Revisar trabajos completos, no solo highlights. Verificar derechos de imagen</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Reservar alojamiento para invitados de fuera</p>
+           <p class="text-sm mt-1" style="color: #888;">Negociar tarifas grupales y bloquear habitaciones</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Comenzar búsqueda del vestido de novia</p>
+           <p class="text-sm mt-1" style="color: #888;">Los vestidos a medida pueden tardar 6-8 meses en confeccionarse</p>
+          </div></label>
+        </div>
+        <div class="mt-8 p-4 rounded-xl" style="background: var(--color-cream);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">💡 Consejo de Experta</p>
+         <p class="font-body text-sm" style="color: #666;">"Los proveedores más cotizados se reservan con un año de anticipación. Si tienen un fotógrafo o venue soñado, no esperen para contactarlos."</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 4: TIMELINE FASE 2 -->
+    <section class="page h-full scroll-container" data-page="4">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 4 • Timeline</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Los Detalles</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">6 - 4 meses antes</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="p-8 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <p class="font-body text-sm mb-8 leading-relaxed" style="color: #666;">Los grandes pilares están en su lugar. Ahora es momento de dar vida a los detalles que harán que su boda sea inolvidable. Cada pequeña decisión suma a la magia del día.</p>
+        <div class="space-y-4" id="checklist-phase2"><label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Finalizar pedido del vestido de novia y programar pruebas</p>
+           <p class="text-sm mt-1" style="color: #888;">Confirmar cronograma de alteraciones y accesorios</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Contratar florista y definir diseño floral</p>
+           <p class="text-sm mt-1" style="color: #888;">Ramo, boutonnière, centros de mesa, decoración ceremonial</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Diseñar y ordenar invitaciones y papelería</p>
+           <p class="text-sm mt-1" style="color: #888;">Save the dates, invitaciones, menús, programas, señalética</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Reservar músicos, DJ o banda para ceremonia y fiesta</p>
+           <p class="text-sm mt-1" style="color: #888;">Preparar playlist personalizada y momentos musicales especiales</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Seleccionar y encargar pastel de bodas</p>
+           <p class="text-sm mt-1" style="color: #888;">Degustación de sabores y definición del diseño</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Organizar atuendos del cortejo nupcial</p>
+           <p class="text-sm mt-1" style="color: #888;">Damas de honor, padrinos, niños de las flores</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Contratar servicio de transporte</p>
+           <p class="text-sm mt-1" style="color: #888;">Traslados para novios, familia y shuttles para invitados</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Enviar invitaciones oficiales</p>
+           <p class="text-sm mt-1" style="color: #888;">Incluir fecha límite de RSVP (3-4 semanas antes del evento)</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Planificar luna de miel y reservar viaje</p>
+           <p class="text-sm mt-1" style="color: #888;">Verificar visas, vacunas y documentación necesaria</p>
+          </div></label>
+        </div>
+        <div class="mt-8 p-4 rounded-xl" style="background: var(--color-cream);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">💡 Consejo de Experta</p>
+         <p class="font-body text-sm" style="color: #666;">"Creen una cuenta de correo exclusiva para la boda. Así mantendrán toda la comunicación con proveedores organizada y separada de su vida cotidiana."</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 5: TIMELINE FASE 3 -->
+    <section class="page h-full scroll-container" data-page="5">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 5 • Timeline</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">La Recta Final</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">1 mes - 1 semana antes</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="p-8 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <p class="font-body text-sm mb-8 leading-relaxed" style="color: #666;">¡Ya casi llega el gran día! Esta es la fase de refinamiento y confirmación. Cada detalle cuenta, pero recuerden: lo más importante es que disfruten este momento único.</p>
+        <div class="space-y-4" id="checklist-phase3"><label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Última prueba del vestido con todos los accesorios</p>
+           <p class="text-sm mt-1" style="color: #888;">Velo, joyería, zapatos, ropa interior específica</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Confirmar número final de invitados con catering</p>
+           <p class="text-sm mt-1" style="color: #888;">Reportar alergias alimentarias y requerimientos dietéticos</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Finalizar distribución de mesas (seating chart)</p>
+           <p class="text-sm mt-1" style="color: #888;">Considerar dinámicas familiares y compatibilidad social</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Realizar pagos finales a todos los proveedores</p>
+           <p class="text-sm mt-1" style="color: #888;">Obtener confirmación por escrito de cada pago</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Ensayo de la ceremonia con el cortejo nupcial</p>
+           <p class="text-sm mt-1" style="color: #888;">Coordinar entrada, posiciones y cena de ensayo</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Prueba de maquillaje y peinado final</p>
+           <p class="text-sm mt-1" style="color: #888;">Fotografiar el resultado para referencia del día</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Confirmar horarios y ubicaciones con todos los proveedores</p>
+           <p class="text-sm mt-1" style="color: #888;">Crear directorio de contactos de emergencia</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Preparar sobres de propinas para el día de la boda</p>
+           <p class="text-sm mt-1" style="color: #888;">Staff de servicio, músicos, coordinadores</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Empacar maleta para luna de miel</p>
+           <p class="text-sm mt-1" style="color: #888;">Verificar pasaportes, boletos y confirmaciones</p>
+          </div></label> <label class="flex items-start gap-4 p-4 rounded-xl cursor-pointer hover:bg-gray-50 transition-all"> <input type="checkbox" class="checkbox-custom flex-shrink-0 mt-1">
+          <div>
+           <p class="font-medium">Designar persona responsable de regalos y tarjetas</p>
+           <p class="text-sm mt-1" style="color: #888;">Coordinar transporte seguro después del evento</p>
+          </div></label>
+        </div>
+        <div class="mt-8 p-4 rounded-xl" style="background: var(--color-cream);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">💡 Consejo de Experta</p>
+         <p class="font-body text-sm" style="color: #666;">"Escriban una carta el uno al otro para leer la mañana de la boda. Es un momento íntimo que atesorarán por siempre."</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 6: BUDGET TRACKER -->
+    <section class="page h-full scroll-container" data-page="6">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-5xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 6</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Control de Presupuesto</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Budget Tracker</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div><!-- Budget Summary -->
+       <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="p-6 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Presupuesto Total</p><input type="text" id="total-budget" placeholder="$50,000" class="w-full text-center font-display text-2xl bg-transparent border-none focus:outline-none" style="color: var(--color-charcoal);">
+        </div>
+        <div class="p-6 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Gastado</p>
+         <p id="spent-total" class="font-display text-2xl" style="color: var(--color-charcoal);">$0</p>
+        </div>
+        <div class="p-6 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Disponible</p>
+         <p id="available-total" class="font-display text-2xl" style="color: var(--color-sage);">$50,000</p>
+        </div>
+       </div><!-- Budget Table -->
+       <div class="rounded-2xl overflow-hidden" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <div class="overflow-x-auto">
+         <table class="w-full">
+          <thead>
+           <tr style="background: var(--color-champagne);">
+            <th class="px-4 py-4 text-left font-body text-xs uppercase tracking-wider" style="color: var(--color-charcoal);">Concepto</th>
+            <th class="px-4 py-4 text-center font-body text-xs uppercase tracking-wider" style="color: var(--color-charcoal);">Presupuesto Estimado</th>
+            <th class="px-4 py-4 text-center font-body text-xs uppercase tracking-wider" style="color: var(--color-charcoal);">Costo Real</th>
+            <th class="px-4 py-4 text-center font-body text-xs uppercase tracking-wider" style="color: var(--color-charcoal);">Diferencia</th>
+            <th class="px-4 py-4 text-center font-body text-xs uppercase tracking-wider" style="color: var(--color-charcoal);">Pagado</th>
+           </tr>
+          </thead>
+          <tbody id="budget-tbody">
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">🏛️ Venue / Locación</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">🍽️ Catering / Banquete</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">📸 Fotografía</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">🎬 Videografía</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">💐 Flores &amp; Decoración</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">🎵 Música &amp; Entretenimiento</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">✉️ Papelería &amp; Invitaciones</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">👗 Estilismo (Vestido, Traje, MUA)</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">🚗 Transporte</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+           <tr>
+            <td class="px-4 py-3 font-medium">🏨 Alojamiento</td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-estimated" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center"><input type="text" class="w-24 text-center bg-gray-50 rounded px-2 py-1 budget-real" placeholder="$0"></td>
+            <td class="px-4 py-3 text-center budget-diff">$0</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom budget-paid"></td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 7: GUEST LIST -->
+    <section class="page h-full scroll-container" data-page="7">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-5xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 7</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Lista de Invitados</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Guest List Manager</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div><!-- Guest Summary -->
+       <div class="grid grid-cols-4 gap-4 mb-8">
+        <div class="p-4 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Total Invitados</p>
+         <p id="total-guests" class="font-display text-3xl">0</p>
+        </div>
+        <div class="p-4 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">RSVP Enviados</p>
+         <p id="rsvp-sent" class="font-display text-3xl">0</p>
+        </div>
+        <div class="p-4 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Confirmados</p>
+         <p id="confirmed-guests" class="font-display text-3xl" style="color: var(--color-sage);">0</p>
+        </div>
+        <div class="p-4 rounded-xl text-center" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <p class="font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Pendientes</p>
+         <p id="pending-guests" class="font-display text-3xl" style="color: var(--color-gold);">0</p>
+        </div>
+       </div><!-- Add Guest Form -->
+       <div class="p-6 rounded-xl mb-6" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <div class="grid grid-cols-6 gap-4 items-end">
+         <div class="col-span-2"><label class="block font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Nombre</label> <input type="text" id="guest-name" placeholder="Nombre completo" class="w-full px-4 py-2 rounded-lg border-2" style="border-color: var(--color-champagne);">
+         </div>
+         <div><label class="block font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Relación</label> <select id="guest-relation" class="w-full px-4 py-2 rounded-lg border-2" style="border-color: var(--color-champagne);"> <option value="Familia">Familia</option> <option value="Amigos">Amigos</option> <option value="Trabajo">Trabajo</option> </select>
+         </div>
+         <div><label class="block font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Mesa #</label> <input type="text" id="guest-table" placeholder="1" class="w-full px-4 py-2 rounded-lg border-2" style="border-color: var(--color-champagne);">
+         </div>
+         <div><label class="block font-body text-xs uppercase tracking-wider mb-2" style="color: var(--color-sage);">Alergias</label> <input type="text" id="guest-allergies" placeholder="Ninguna" class="w-full px-4 py-2 rounded-lg border-2" style="border-color: var(--color-champagne);">
+         </div>
+         <div><button id="add-guest-btn" class="w-full px-4 py-2 rounded-lg font-medium transition-all hover:opacity-90" style="background: var(--color-sage); color: white;"> + Añadir </button>
+         </div>
+        </div>
+       </div><!-- Guest Table -->
+       <div class="rounded-2xl overflow-hidden" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+        <div class="overflow-x-auto">
+         <table class="w-full">
+          <thead>
+           <tr style="background: var(--color-champagne);">
+            <th class="px-4 py-3 text-left font-body text-xs uppercase tracking-wider">Nombre</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">Relación</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">RSVP Enviado</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">Confirmado</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">Mesa #</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">Alergias</th>
+            <th class="px-4 py-3 text-center font-body text-xs uppercase tracking-wider">Acción</th>
+           </tr>
+          </thead>
+          <tbody id="guest-tbody"><!-- Guests will be added here dynamically -->
+          </tbody>
+         </table>
+        </div>
+        <div id="no-guests" class="p-8 text-center" style="color: #888;"><span class="text-4xl mb-4 block">👥</span>
+         <p class="font-body">Aún no hay invitados. ¡Añade el primero!</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 8: VENDOR WORKSHEET -->
+    <section class="page h-full scroll-container" data-page="8">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-4xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 8</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Comparador de Proveedores</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Vendor Worksheet</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <p class="text-center font-body text-sm mb-8 max-w-2xl mx-auto" style="color: #666;">Utiliza esta ficha para comparar proveedores del mismo servicio. Duplica la estructura para cada categoría: Fotógrafos, Floristas, Catering, etc.</p><!-- Vendor Category Selector -->
+       <div class="flex justify-center gap-3 mb-8 flex-wrap"><button class="vendor-category px-4 py-2 rounded-full font-body text-sm transition-all" style="background: var(--color-sage); color: white;">📸 Fotografía</button> <button class="vendor-category px-4 py-2 rounded-full font-body text-sm transition-all" style="background: white; color: var(--color-charcoal);">💐 Florista</button> <button class="vendor-category px-4 py-2 rounded-full font-body text-sm transition-all" style="background: white; color: var(--color-charcoal);">🎵 Música</button> <button class="vendor-category px-4 py-2 rounded-full font-body text-sm transition-all" style="background: white; color: var(--color-charcoal);">🍽️ Catering</button>
+       </div><!-- Vendor Cards Grid -->
+       <div class="grid md:grid-cols-2 gap-6" id="vendor-grid"><!-- Vendor Card 1 -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <div class="flex items-start justify-between mb-4"><input type="text" placeholder="Nombre de la Empresa" class="font-display text-xl bg-transparent border-b-2 pb-1 flex-1" style="border-color: var(--color-champagne);">
+          <div class="star-rating ml-4" data-vendor="1"><span class="star" data-rating="1">★</span> <span class="star" data-rating="2">★</span> <span class="star" data-rating="3">★</span> <span class="star" data-rating="4">★</span> <span class="star" data-rating="5">★</span>
+          </div>
+         </div>
+         <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Precio del Paquete</label> <input type="text" placeholder="$0,000" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Horas Incluidas</label> <input type="text" placeholder="8 horas" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+          </div>
+          <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Estilo</label> <input type="text" placeholder="Documental, Editorial, Clásico..." class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Disponibilidad</label> <select class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);"> <option>Verificar</option> <option>Disponible ✓</option> <option>No Disponible ✗</option> <option>Lista de Espera</option> </select>
+           </div>
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Contacto</label> <input type="text" placeholder="email@ejemplo.com" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+          </div>
+          <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Notas</label> <textarea rows="2" placeholder="Observaciones, impresiones de la reunión, referencias..." class="w-full px-3 py-2 rounded-lg resize-none" style="background: var(--color-cream);"></textarea>
+          </div>
+         </div>
+        </div><!-- Vendor Card 2 -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <div class="flex items-start justify-between mb-4"><input type="text" placeholder="Nombre de la Empresa" class="font-display text-xl bg-transparent border-b-2 pb-1 flex-1" style="border-color: var(--color-champagne);">
+          <div class="star-rating ml-4" data-vendor="2"><span class="star" data-rating="1">★</span> <span class="star" data-rating="2">★</span> <span class="star" data-rating="3">★</span> <span class="star" data-rating="4">★</span> <span class="star" data-rating="5">★</span>
+          </div>
+         </div>
+         <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Precio del Paquete</label> <input type="text" placeholder="$0,000" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Horas Incluidas</label> <input type="text" placeholder="8 horas" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+          </div>
+          <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Estilo</label> <input type="text" placeholder="Documental, Editorial, Clásico..." class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Disponibilidad</label> <select class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);"> <option>Verificar</option> <option>Disponible ✓</option> <option>No Disponible ✗</option> <option>Lista de Espera</option> </select>
+           </div>
+           <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Contacto</label> <input type="text" placeholder="email@ejemplo.com" class="w-full px-3 py-2 rounded-lg" style="background: var(--color-cream);">
+           </div>
+          </div>
+          <div><label class="block font-body text-xs uppercase tracking-wider mb-1" style="color: var(--color-sage);">Notas</label> <textarea rows="2" placeholder="Observaciones, impresiones de la reunión, referencias..." class="w-full px-3 py-2 rounded-lg resize-none" style="background: var(--color-cream);"></textarea>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 9: EMERGENCY KIT -->
+    <section class="page h-full scroll-container" data-page="9">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 9</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Kit de Emergencia</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Wedding Day Survival Kit</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <p class="text-center font-body text-sm mb-10 max-w-xl mx-auto" style="color: #666;">Prepara un bolso con estos elementos esenciales. Designa a tu dama de honor o coordinadora para que lo tenga siempre a mano. ¡Mejor prevenir que lamentar!</p>
+       <div class="grid md:grid-cols-2 gap-6"><!-- Column 1: Beauty & Personal -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-2"><span>💄</span> Belleza &amp; Personal</h3>
+         <div class="space-y-2" id="emergency-beauty"><label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Labial y/o gloss del día</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Polvo compacto y esponja</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Rímel a prueba de agua</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Perfume en formato mini</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Desodorante</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Pasadores y horquillas extra</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Laca y cepillo de pelo</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Toallitas refrescantes</span> </label>
+         </div>
+        </div><!-- Column 2: Wardrobe & Style -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-2"><span>👗</span> Vestuario &amp; Estilo</h3>
+         <div class="space-y-2" id="emergency-wardrobe"><label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Kit de costura (hilo, aguja, imperdibles)</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Cinta de doble cara para ropa</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Zapatos planos de repuesto</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Quitamanchas instantáneo</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Medias extra</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Pegamento para joyería/tacones</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Plantillas cómodas</span> </label>
+         </div>
+        </div><!-- Column 3: Health & Wellness -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-2"><span>💊</span> Salud &amp; Bienestar</h3>
+         <div class="space-y-2" id="emergency-health"><label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Analgésicos (ibuprofeno, paracetamol)</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Antiácidos</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Tiritas y curitas</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Gotas para ojos</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Mentas o chicles</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Pañuelos de papel</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Protector solar</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Snacks energéticos</span> </label>
+         </div>
+        </div><!-- Column 4: Tech & Logistics -->
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-2"><span>📱</span> Tecnología &amp; Logística</h3>
+         <div class="space-y-2" id="emergency-tech"><label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Cargador portátil de celular</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Bolsas plásticas (para emergencias)</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Lista de contactos de emergencia impresa</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Efectivo extra</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Paraguas compacto</span> </label> <label class="emergency-item"> <input type="checkbox" class="checkbox-custom"> <span class="font-body text-sm">Abanico (si es verano)</span> </label>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 10: RUN OF SHOW -->
+    <section class="page h-full scroll-container" data-page="10">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 10</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Cronograma del Día</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Run of Show</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <p class="text-center font-body text-sm mb-10 max-w-xl mx-auto" style="color: #666;">Este es un ejemplo de cronograma para una boda con ceremonia a las 5:00 PM. Personalízalo según tu horario y compártelo con tu coordinador y proveedores clave.</p>
+       <div class="p-8 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);"><!-- Morning Section -->
+        <div class="mb-8">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-3" style="color: var(--color-sage);"><span class="text-2xl">☀️</span> Preparación</h3>
+         <div class="space-y-3 ml-10">
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Desayuno nutritivo en suite nupcial</p>
+             <p class="text-sm" style="color: #888;">Hidratación y energía para el día</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">9:00 AM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Llegada equipo de maquillaje y peinado</p>
+             <p class="text-sm" style="color: #888;">Comenzar con damas de honor</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">10:00 AM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Maquillaje y peinado de la novia</p>
+             <p class="text-sm" style="color: #888;">Momento de relajación y conexión</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">12:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Almuerzo ligero</p>
+             <p class="text-sm" style="color: #888;">No saltarse comidas</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">1:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Llegada fotógrafo - Getting Ready</p>
+             <p class="text-sm" style="color: #888;">Detalles del vestido, zapatos, anillos</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">2:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Vestirse - Momento íntimo con madre/damas</p>
+             <p class="text-sm" style="color: #888;">📸 First look con padre (opcional)</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">3:30 PM</span>
+           </div>
+          </div>
+         </div>
+        </div><!-- Ceremony Section -->
+        <div class="mb-8">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-3" style="color: var(--color-sage);"><span class="text-2xl">💒</span> Ceremonia</h3>
+         <div class="space-y-3 ml-10">
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">📸 First Look entre novios (opcional)</p>
+             <p class="text-sm" style="color: #888;">Momento privado antes de la ceremonia</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">4:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">Llegada de invitados</p>
+             <p class="text-sm" style="color: #888;">Música de bienvenida, acomodadores</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">4:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🎵 Inicio de la ceremonia</p>
+             <p class="text-sm" style="color: #888;">Procesión del cortejo nupcial</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">5:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">💍 Intercambio de votos y anillos</p>
+             <p class="text-sm" style="color: #888;">El momento más emotivo</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">5:20 PM</span>
+           </div>
+          </div>
+         </div>
+        </div><!-- Reception Section -->
+        <div class="mb-8">
+         <h3 class="font-display text-xl mb-4 flex items-center gap-3" style="color: var(--color-sage);"><span class="text-2xl">🥂</span> Recepción</h3>
+         <div class="space-y-3 ml-10">
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">📸 Sesión de fotos formales</p>
+             <p class="text-sm" style="color: #888;">Familia y cortejo nupcial</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">5:45 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🍸 Cóctel de bienvenida</p>
+             <p class="text-sm" style="color: #888;">Invitados disfrutan mientras novios toman fotos</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">6:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🎉 Entrada triunfal de los novios</p>
+             <p class="text-sm" style="color: #888;">Presentación como esposos</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">7:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">💃 Primer baile</p>
+             <p class="text-sm" style="color: #888;">Momento mágico en la pista</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">7:15 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🍽️ Cena servida</p>
+             <p class="text-sm" style="color: #888;">Brindis y discursos entre platos</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">7:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🎂 Corte del pastel</p>
+             <p class="text-sm" style="color: #888;">Momento para fotos</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">9:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🎵 Apertura de pista - ¡A bailar!</p>
+             <p class="text-sm" style="color: #888;">DJ toma el control</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">10:00 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">💐 Lanzamiento del ramo</p>
+             <p class="text-sm" style="color: #888;">Tradición divertida</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">11:30 PM</span>
+           </div>
+          </div>
+          <div class="timeline-item pb-4">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">🎊 Última hora de fiesta</p>
+             <p class="text-sm" style="color: #888;">Canciones favoritas</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">1:00 AM</span>
+           </div>
+          </div>
+          <div class="timeline-item">
+           <div class="flex justify-between items-start">
+            <div>
+             <p class="font-medium">✨ Despedida de los novios</p>
+             <p class="text-sm" style="color: #888;">Sparklers, pétalos, o burbujas</p>
+            </div><span class="font-display text-lg" style="color: var(--color-gold);">2:00 AM</span>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 11: WEDDING VOWS -->
+    <section class="page h-full scroll-container" data-page="11">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto">
+       <div class="text-center mb-10">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 11</p>
+        <h2 class="font-display text-4xl md:text-5xl mb-2">Votos Matrimoniales</h2>
+        <p class="font-display text-xl italic" style="color: var(--color-gold);">Promesas del Corazón</p>
+        <div class="w-16 h-px mx-auto mt-4" style="background: var(--color-gold);"></div>
+       </div>
+       <p class="text-center font-body text-sm mb-10 max-w-xl mx-auto" style="color: #666;">Escribir tus propios votos es una de las formas más hermosas de expresar tu amor. Usa estas preguntas como inspiración para crear palabras que vengan directamente de tu corazón.</p><!-- Writing Prompts -->
+       <div class="mb-10">
+        <h3 class="font-display text-2xl mb-6 text-center">Preguntas de Inspiración</h3>
+        <div class="vow-prompt">
+         <p class="font-display text-lg italic mb-2" style="color: var(--color-charcoal);">"¿Cuál fue el momento exacto en que supiste que esta persona era tu persona?"</p>
+         <p class="font-body text-sm" style="color: #888;">Recuerda esa sensación, ese instante de certeza...</p>
+        </div>
+        <div class="vow-prompt">
+         <p class="font-display text-lg italic mb-2" style="color: var(--color-charcoal);">"¿Qué es lo que más admiras de tu pareja?"</p>
+         <p class="font-body text-sm" style="color: #888;">Sus valores, su forma de ser, lo que te inspira cada día...</p>
+        </div>
+        <div class="vow-prompt">
+         <p class="font-display text-lg italic mb-2" style="color: var(--color-charcoal);">"¿Qué prometes para los días de sol y para las tormentas?"</p>
+         <p class="font-body text-sm" style="color: #888;">El amor verdadero se demuestra en los momentos difíciles...</p>
+        </div>
+        <div class="vow-prompt">
+         <p class="font-display text-lg italic mb-2" style="color: var(--color-charcoal);">"¿Cómo te imaginas su vida juntos dentro de 50 años?"</p>
+         <p class="font-body text-sm" style="color: #888;">Visualiza el futuro que construirán lado a lado...</p>
+        </div>
+        <div class="vow-prompt">
+         <p class="font-display text-lg italic mb-2" style="color: var(--color-charcoal);">"¿Qué pequeño momento cotidiano resume perfectamente su amor?"</p>
+         <p class="font-body text-sm" style="color: #888;">A veces el amor más grande se esconde en los detalles más simples...</p>
+        </div>
+       </div><!-- Writing Space -->
+       <div class="grid md:grid-cols-2 gap-6">
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h4 class="font-display text-xl mb-4 text-center" style="color: var(--color-sage);">✨ Mis Votos ✨</h4><textarea rows="12" placeholder="Escribe aquí tus votos personalizados..." class="w-full p-4 rounded-xl border-2 resize-none font-display text-base" style="border-color: var(--color-champagne); background: var(--color-cream); line-height: 1.8;"></textarea>
+        </div>
+        <div class="p-6 rounded-2xl" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
+         <h4 class="font-display text-xl mb-4 text-center" style="color: var(--color-sage);">💕 Sus Votos 💕</h4><textarea rows="12" placeholder="Espacio para los votos de tu pareja..." class="w-full p-4 rounded-xl border-2 resize-none font-display text-base" style="border-color: var(--color-champagne); background: var(--color-cream); line-height: 1.8;"></textarea>
+        </div>
+       </div>
+       <div class="mt-8 p-6 rounded-xl text-center" style="background: var(--color-champagne);">
+        <p class="font-display text-lg italic" style="color: var(--color-charcoal);">💡 Consejo: Escribe desde el corazón, no desde la perfección. Las palabras más sinceras son siempre las más hermosas.</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- PAGE 12-15: NOTES -->
+    <section class="page h-full scroll-container" data-page="12">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+       <div class="text-center mb-8">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 12</p>
+        <h2 class="font-display text-4xl mb-2">Notas &amp; Ideas</h2>
+        <div class="w-16 h-px mx-auto" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="flex-1 p-8 rounded-2xl mb-8" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);"><textarea class="w-full h-full resize-none border-none focus:outline-none font-body text-base leading-relaxed" placeholder="Escribe aquí tus ideas, inspiraciones, preguntas para proveedores, recordatorios especiales..." style="min-height: 400px;"></textarea>
+       </div>
+       <p class="text-center font-display text-sm italic pb-6" style="color: var(--color-sage);">"El amor no se mira el uno al otro, sino que miran juntos en la misma dirección."</p>
+      </div>
+     </div>
+    </section>
+    <section class="page h-full scroll-container" data-page="13">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+       <div class="text-center mb-8">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 13</p>
+        <h2 class="font-display text-4xl mb-2">Notas &amp; Ideas</h2>
+        <div class="w-16 h-px mx-auto" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="flex-1 p-8 rounded-2xl mb-8" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);"><textarea class="w-full h-full resize-none border-none focus:outline-none font-body text-base leading-relaxed" placeholder="Espacio para más inspiración, listas de canciones, ideas de decoración..." style="min-height: 400px;"></textarea>
+       </div>
+       <p class="text-center font-display text-sm italic pb-6" style="color: var(--color-sage);">"Cada amor es único, como cada boda debe serlo."</p>
+      </div>
+     </div>
+    </section>
+    <section class="page h-full scroll-container" data-page="14">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+       <div class="text-center mb-8">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 14</p>
+        <h2 class="font-display text-4xl mb-2">Notas &amp; Ideas</h2>
+        <div class="w-16 h-px mx-auto" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="flex-1 p-8 rounded-2xl mb-8" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);"><textarea class="w-full h-full resize-none border-none focus:outline-none font-body text-base leading-relaxed" placeholder="Contactos importantes, direcciones de proveedores, números de emergencia..." style="min-height: 400px;"></textarea>
+       </div>
+       <p class="text-center font-display text-sm italic pb-6" style="color: var(--color-sage);">"Los mejores momentos están por venir."</p>
+      </div>
+     </div>
+    </section>
+    <section class="page h-full scroll-container" data-page="15">
+     <div class="min-h-full px-8 py-12" style="background: var(--color-cream);">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+       <div class="text-center mb-8">
+        <p class="font-body text-xs tracking-[0.3em] uppercase mb-3" style="color: var(--color-sage);">Página 15</p>
+        <h2 class="font-display text-4xl mb-2">Notas &amp; Ideas</h2>
+        <div class="w-16 h-px mx-auto" style="background: var(--color-gold);"></div>
+       </div>
+       <div class="flex-1 p-8 rounded-2xl mb-8" style="background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.06);"><textarea class="w-full h-full resize-none border-none focus:outline-none font-body text-base leading-relaxed" placeholder="Últimos detalles, agradecimientos especiales, recuerdos que quieres preservar..." style="min-height: 400px;"></textarea>
+       </div>
+       <p class="text-center font-display text-sm italic pb-6" style="color: var(--color-sage);">"Y vivieron felices para siempre... comienza hoy."</p>
+      </div>
+     </div>
+    </section>
+   </main><!-- Page Navigation Dots -->
+   <footer class="flex-shrink-0 py-4 flex justify-center gap-2" style="background: white; border-top: 1px solid var(--color-champagne);">
+    <div id="nav-dots" class="flex gap-2 flex-wrap justify-center max-w-md px-4"></div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      couple_names: 'María & Carlos',
+      wedding_date: '15 de Junio, 2025',
+      background_color: '#FAF8F5',
+      accent_color: '#9CAF88',
+      text_color: '#2D2D2D',
+      gold_color: '#C9A962',
+      champagne_color: '#E8DDD4'
+    };
+
+    let currentPage = 1;
+    const totalPages = 15;
+    let guests = [];
+    let selectedPriorities = [];
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const coupleNamesInput = document.getElementById('couple-names-input');
+          const weddingDateInput = document.getElementById('wedding-date-input');
+          
+          if (coupleNamesInput) {
+            coupleNamesInput.value = config.couple_names || defaultConfig.couple_names;
+          }
+          if (weddingDateInput) {
+            weddingDateInput.value = config.wedding_date || defaultConfig.wedding_date;
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => window.elementSdk.setConfig({ background_color: value })
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => window.elementSdk.setConfig({ accent_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.gold_color || defaultConfig.gold_color,
+              set: (value) => window.elementSdk.setConfig({ gold_color: value })
+            },
+            {
+              get: () => config.champagne_color || defaultConfig.champagne_color,
+              set: (value) => window.elementSdk.setConfig({ champagne_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['couple_names', config.couple_names || defaultConfig.couple_names],
+          ['wedding_date', config.wedding_date || defaultConfig.wedding_date]
+        ])
+      });
+    }
+
+    // Navigation functions
+    function goToPage(page) {
+      if (page < 1 || page > totalPages) return;
+      
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelector(`[data-page="${page}"]`).classList.add('active');
+      
+      currentPage = page;
+      updateNavigation();
+    }
+
+    function updateNavigation() {
+      document.getElementById('page-indicator').textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById('prev-btn').disabled = currentPage === 1;
+      document.getElementById('next-btn').disabled = currentPage === totalPages;
+      
+      document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+        if (index + 1 === currentPage) {
+          dot.classList.add('active');
+          dot.style.background = 'var(--color-sage)';
+        } else {
+          dot.classList.remove('active');
+          dot.style.background = 'var(--color-champagne)';
+        }
+      });
+    }
+
+    // Create navigation dots
+    function createNavDots() {
+      const container = document.getElementById('nav-dots');
+      for (let i = 1; i <= totalPages; i++) {
+        const dot = document.createElement('button');
+        dot.className = 'nav-dot w-3 h-3 rounded-full';
+        dot.style.background = i === 1 ? 'var(--color-sage)' : 'var(--color-champagne)';
+        dot.onclick = () => goToPage(i);
+        if (i === 1) dot.classList.add('active');
+        container.appendChild(dot);
+      }
+    }
+
+    // Priority selection
+    function setupPriorityCards() {
+      document.querySelectorAll('.priority-card').forEach(card => {
+        card.addEventListener('click', function() {
+          const priority = this.dataset.priority;
+          
+          if (this.classList.contains('selected')) {
+            this.classList.remove('selected');
+            selectedPriorities = selectedPriorities.filter(p => p !== priority);
+          } else if (selectedPriorities.length < 3) {
+            this.classList.add('selected');
+            selectedPriorities.push(priority);
+          }
+          
+          document.getElementById('priority-counter').textContent = 
+            `Seleccionadas: ${selectedPriorities.length}/3`;
+        });
+      });
+    }
+
+    // Star rating
+    function setupStarRatings() {
+      document.querySelectorAll('.star-rating').forEach(container => {
+        const stars = container.querySelectorAll('.star');
+        stars.forEach(star => {
+          star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            stars.forEach((s, i) => {
+              s.classList.toggle('active', i < rating);
+            });
+          });
+        });
+      });
+    }
+
+    // Guest management
+    function addGuest() {
+      const name = document.getElementById('guest-name').value.trim();
+      if (!name) return;
+      
+      const guest = {
+        id: Date.now(),
+        name: name,
+        relation: document.getElementById('guest-relation').value,
+        table: document.getElementById('guest-table').value || '-',
+        allergies: document.getElementById('guest-allergies').value || 'Ninguna',
+        rsvpSent: false,
+        confirmed: false
+      };
+      
+      guests.push(guest);
+      renderGuests();
+      
+      // Clear form
+      document.getElementById('guest-name').value = '';
+      document.getElementById('guest-table').value = '';
+      document.getElementById('guest-allergies').value = '';
+    }
+
+    function removeGuest(id) {
+      guests = guests.filter(g => g.id !== id);
+      renderGuests();
+    }
+
+    function renderGuests() {
+      const tbody = document.getElementById('guest-tbody');
+      const noGuests = document.getElementById('no-guests');
+      
+      if (guests.length === 0) {
+        tbody.innerHTML = '';
+        noGuests.style.display = 'block';
+      } else {
+        noGuests.style.display = 'none';
+        tbody.innerHTML = guests.map(guest => `
+          <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">${guest.name}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="px-3 py-1 rounded-full text-xs" style="background: var(--color-champagne);">${guest.relation}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <input type="checkbox" class="checkbox-custom" ${guest.rsvpSent ? 'checked' : ''} 
+                onchange="updateGuestRSVP(${guest.id}, this.checked)">
+            </td>
+            <td class="px-4 py-3 text-center">
+              <input type="checkbox" class="checkbox-custom" ${guest.confirmed ? 'checked' : ''} 
+                onchange="updateGuestConfirmed(${guest.id}, this.checked)">
+            </td>
+            <td class="px-4 py-3 text-center">${guest.table}</td>
+            <td class="px-4 py-3 text-center text-sm">${guest.allergies}</td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="removeGuest(${guest.id})" class="text-red-400 hover:text-red-600 transition-colors">✕</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      updateGuestStats();
+    }
+
+    function updateGuestRSVP(id, value) {
+      const guest = guests.find(g => g.id === id);
+      if (guest) {
+        guest.rsvpSent = value;
+        updateGuestStats();
+      }
+    }
+
+    function updateGuestConfirmed(id, value) {
+      const guest = guests.find(g => g.id === id);
+      if (guest) {
+        guest.confirmed = value;
+        updateGuestStats();
+      }
+    }
+
+    function updateGuestStats() {
+      document.getElementById('total-guests').textContent = guests.length;
+      document.getElementById('rsvp-sent').textContent = guests.filter(g => g.rsvpSent).length;
+      document.getElementById('confirmed-guests').textContent = guests.filter(g => g.confirmed).length;
+      document.getElementById('pending-guests').textContent = guests.filter(g => !g.confirmed).length;
+    }
+
+    // Vendor category selection
+    function setupVendorCategories() {
+      document.querySelectorAll('.vendor-category').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.vendor-category').forEach(b => {
+            b.style.background = 'white';
+            b.style.color = 'var(--color-charcoal)';
+          });
+          this.style.background = 'var(--color-sage)';
+          this.style.color = 'white';
+        });
+      });
+    }
+
+    // Input sync with config
+    function setupInputSync() {
+      const coupleNamesInput = document.getElementById('couple-names-input');
+      const weddingDateInput = document.getElementById('wedding-date-input');
+      
+      if (coupleNamesInput) {
+        coupleNamesInput.addEventListener('input', function() {
+          if (window.elementSdk) {
+            window.elementSdk.setConfig({ couple_names: this.value });
+          }
+        });
+      }
+      
+      if (weddingDateInput) {
+        weddingDateInput.addEventListener('input', function() {
+          if (window.elementSdk) {
+            window.elementSdk.setConfig({ wedding_date: this.value });
+          }
+        });
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      createNavDots();
+      setupPriorityCards();
+      setupStarRatings();
+      setupVendorCategories();
+      setupInputSync();
+      
+      document.getElementById('prev-btn').addEventListener('click', () => goToPage(currentPage - 1));
+      document.getElementById('next-btn').addEventListener('click', () => goToPage(currentPage + 1));
+      document.getElementById('add-guest-btn').addEventListener('click', addGuest);
+      
+      // Allow Enter key to add guest
+      document.getElementById('guest-name').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addGuest();
+      });
+      
+      updateNavigation();
+    });
+  </script>
+ <script>
+    // 1. REGISTRO DE LA PWA (Service Worker)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registrado', reg))
+          .catch(err => console.log('Error SW:', err));
+      });
+    }
+
+    // 2. LÓGICA DE LA APP + PERSISTENCIA DE DATOS
+    const defaultConfig = {
+      couple_names: 'María & Carlos',
+      wedding_date: '15 de Junio, 2025'
+    };
+
+    let currentPage = 1;
+    const totalPages = 15;
+    let guests = [];
+    let selectedPriorities = [];
+
+    // --- FUNCIONES DE GUARDADO (PERSISTENCIA) ---
+    function saveData() {
+        const data = {
+            guests: guests,
+            priorities: selectedPriorities,
+            // Guardar inputs de texto (Vision board, notas, etc)
+            textInputs: {} 
+        };
+        
+        // Guardar valores de textareas e inputs
+        document.querySelectorAll('input[type="text"], textarea').forEach((el, index) => {
+            if(el.id) data.textInputs[el.id] = el.value;
+        });
+
+        localStorage.setItem('weddingPlannerData', JSON.stringify(data));
+    }
+
+    function loadData() {
+        const savedData = localStorage.getItem('weddingPlannerData');
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            
+            // Restaurar invitados
+            guests = data.guests || [];
+            renderGuests();
+
+            // Restaurar Prioridades
+            selectedPriorities = data.priorities || [];
+            selectedPriorities.forEach(p => {
+                const card = document.querySelector(`.priority-card[data-priority="${p}"]`);
+                if(card) card.classList.add('selected');
+            });
+            document.getElementById('priority-counter').textContent = `Seleccionadas: ${selectedPriorities.length}/3`;
+
+            // Restaurar Textos
+            if(data.textInputs) {
+                for (const [id, value] of Object.entries(data.textInputs)) {
+                    const el = document.getElementById(id);
+                    if(el) el.value = value;
+                }
+            }
+        }
+    }
+
+    // --- MODIFICACIONES A TUS FUNCIONES EXISTENTES ---
+    // Añadimos saveData() a las acciones clave
+
+    function goToPage(page) {
+      if (page < 1 || page > totalPages) return;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelector(`[data-page="${page}"]`).classList.add('active');
+      currentPage = page;
+      updateNavigation();
+      saveData(); // Guardar al cambiar de página
+    }
+
+    function updateNavigation() {
+      document.getElementById('page-indicator').textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById('prev-btn').disabled = currentPage === 1;
+      document.getElementById('next-btn').disabled = currentPage === totalPages;
+      document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+        dot.classList.toggle('active', index + 1 === currentPage);
+        dot.style.background = index + 1 === currentPage ? 'var(--color-sage)' : 'var(--color-champagne)';
+      });
+    }
+
+    function createNavDots() {
+      const container = document.getElementById('nav-dots');
+      for (let i = 1; i <= totalPages; i++) {
+        const dot = document.createElement('button');
+        dot.className = 'nav-dot w-3 h-3 rounded-full';
+        dot.style.background = i === 1 ? 'var(--color-sage)' : 'var(--color-champagne)';
+        dot.onclick = () => goToPage(i);
+        if (i === 1) dot.classList.add('active');
+        container.appendChild(dot);
+      }
+    }
+
+    function setupPriorityCards() {
+      document.querySelectorAll('.priority-card').forEach(card => {
+        card.addEventListener('click', function() {
+          const priority = this.dataset.priority;
+          if (this.classList.contains('selected')) {
+            this.classList.remove('selected');
+            selectedPriorities = selectedPriorities.filter(p => p !== priority);
+          } else if (selectedPriorities.length < 3) {
+            this.classList.add('selected');
+            selectedPriorities.push(priority);
+          }
+          document.getElementById('priority-counter').textContent = `Seleccionadas: ${selectedPriorities.length}/3`;
+          saveData(); // Guardar cambios
+        });
+      });
+    }
+
+    function setupStarRatings() {
+      document.querySelectorAll('.star-rating').forEach(container => {
+        const stars = container.querySelectorAll('.star');
+        stars.forEach(star => {
+          star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            stars.forEach((s, i) => s.classList.toggle('active', i < rating));
+            // Nota: Podrías querer guardar esto en saveData también
+          });
+        });
+      });
+    }
+
+    function addGuest() {
+      const name = document.getElementById('guest-name').value.trim();
+      if (!name) return;
+      const guest = {
+        id: Date.now(),
+        name: name,
+        relation: document.getElementById('guest-relation').value,
+        table: document.getElementById('guest-table').value || '-',
+        allergies: document.getElementById('guest-allergies').value || 'Ninguna',
+        rsvpSent: false,
+        confirmed: false
+      };
+      guests.push(guest);
+      renderGuests();
+      document.getElementById('guest-name').value = '';
+      document.getElementById('guest-table').value = '';
+      document.getElementById('guest-allergies').value = '';
+      saveData(); // Guardar nuevo invitado
+    }
+
+    function removeGuest(id) {
+      guests = guests.filter(g => g.id !== id);
+      renderGuests();
+      saveData(); // Guardar eliminación
+    }
+
+    function renderGuests() {
+      const tbody = document.getElementById('guest-tbody');
+      const noGuests = document.getElementById('no-guests');
+      if (guests.length === 0) {
+        tbody.innerHTML = '';
+        noGuests.style.display = 'block';
+      } else {
+        noGuests.style.display = 'none';
+        tbody.innerHTML = guests.map(guest => `
+          <tr class="border-b" style="border-color: var(--color-cream);">
+            <td class="px-4 py-3 font-medium">${guest.name}</td>
+            <td class="px-4 py-3 text-center"><span class="px-3 py-1 rounded-full text-xs" style="background: var(--color-champagne);">${guest.relation}</span></td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom" ${guest.rsvpSent ? 'checked' : ''} onchange="updateGuestRSVP(${guest.id}, this.checked)"></td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" class="checkbox-custom" ${guest.confirmed ? 'checked' : ''} onchange="updateGuestConfirmed(${guest.id}, this.checked)"></td>
+            <td class="px-4 py-3 text-center">${guest.table}</td>
+            <td class="px-4 py-3 text-center text-sm">${guest.allergies}</td>
+            <td class="px-4 py-3 text-center"><button onclick="removeGuest(${guest.id})" class="text-red-400 hover:text-red-600 transition-colors">✕</button></td>
+          </tr>
+        `).join('');
+      }
+      updateGuestStats();
+    }
+
+    function updateGuestRSVP(id, value) {
+      const guest = guests.find(g => g.id === id);
+      if (guest) { guest.rsvpSent = value; updateGuestStats(); saveData(); }
+    }
+
+    function updateGuestConfirmed(id, value) {
+      const guest = guests.find(g => g.id === id);
+      if (guest) { guest.confirmed = value; updateGuestStats(); saveData(); }
+    }
+
+    function updateGuestStats() {
+      document.getElementById('total-guests').textContent = guests.length;
+      document.getElementById('rsvp-sent').textContent = guests.filter(g => g.rsvpSent).length;
+      document.getElementById('confirmed-guests').textContent = guests.filter(g => g.confirmed).length;
+      document.getElementById('pending-guests').textContent = guests.filter(g => !g.confirmed).length;
+    }
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', function() {
+      createNavDots();
+      setupPriorityCards();
+      setupStarRatings();
+      
+      // Listeners para guardar texto al escribir
+      document.addEventListener('input', (e) => {
+          if(e.target.tagName === 'TEXTAREA' || e.target.type === 'text') {
+              saveData();
+          }
+      });
+
+      document.getElementById('prev-btn').addEventListener('click', () => goToPage(currentPage - 1));
+      document.getElementById('next-btn').addEventListener('click', () => goToPage(currentPage + 1));
+      document.getElementById('add-guest-btn').addEventListener('click', addGuest);
+      document.getElementById('guest-name').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addGuest();
+      });
+      
+      // Configurar botones de proveedores
+       document.querySelectorAll('.vendor-category').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.vendor-category').forEach(b => {
+            b.style.background = 'white';
+            b.style.color = 'var(--color-charcoal)';
+          });
+          this.style.background = 'var(--color-sage)';
+          this.style.color = 'white';
+        });
+      });
+
+      updateNavigation();
+      loadData(); // CARGAR DATOS AL INICIO
+    });
+</script>
+    
